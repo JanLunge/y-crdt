@@ -485,8 +485,12 @@ impl Branch {
                 panic!("Cannot insert item at index over the length of an array")
             }
         };
+        // Heaper patch (upstream fix in yrs 0.28): an insert at index 0 takes
+        // the current first item as its right origin, as Yjs does. Without
+        // it the item has no origins at all and lands before or after the
+        // existing first item depending on the client ids.
         let (left, right) = if index == 0 {
-            (None, None)
+            (None, start)
         } else {
             Branch::index_to_ptr(txn, start, index)
         };
